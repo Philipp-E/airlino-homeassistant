@@ -1,0 +1,15 @@
+{
+  "domain": "airlino",
+  "name": "AirLino",
+  "categories": ["media_entertainment.speakers_audio"],
+  "codeowners": ["@Philipp-E"],
+  "config_flow": true,
+  "documentation": "https://github.com/Philipp-E/airlino-homeassistant",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Philipp-E/airlino-homeassistant/issues",
+  "loggers": ["airlino_api"],
+  "requirements": ["airlino-api==1.0.1"],
+  "version": "1.0.0",
+  "zeroconf": ["_dockset._tcp.local."]
+}

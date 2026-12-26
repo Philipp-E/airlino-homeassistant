@@ -1,0 +1,4 @@
+pytest-homeassistant==2026.12.3
+pytest-cov
+# Integration requirement, keep in sync with manifest.json
+airlino-api==1.0.1
