@@ -36,11 +36,45 @@
         "cannot_connect": {
             "message": "Could not connect to the AirLino."
         },
+        "device_unavailable": {
+            "message": "{entity_id} is not available and cannot be added to the multiroom group."
+        },
+        "entity_not_found": {
+            "message": "{entity_id} is not a known AirLino media player."
+        },
         "media_type_unsupported": {
             "message": "Media type {media_type} is not supported by AirLino; only audio URLs can be played."
         },
         "media_url_invalid": {
             "message": "{media_id} is not a valid HTTP URL."
+        },
+        "member_already_grouped": {
+            "message": "{entity_id} is already part of a multiroom group; remove it from that group before joining another."
+        },
+        "multiroom_receiver_control": {
+            "message": "This AirLino is part of a multiroom group and follows the master. Only volume control is available; remove it from the group to control it directly."
+        },
+        "sender_uuid_missing": {
+            "message": "Could not start multiroom: the AirLino did not report a sender UUID."
+        }
+    },
+    "issues": {
+        "master_not_found": {
+            "title": "{name} can't find its multiroom master",
+            "fix_flow": {
+                "step": {
+                    "confirm": {
+                        "title": "Unlink {name} from its multiroom group",
+                        "description": "{name} is linked to a multiroom master that is not reachable or not set up in Home Assistant. While it is linked, only its volume can be controlled.\n\nSelect **Submit** to unlink {name}, so you can use it on its own again."
+                    }
+                },
+                "error": {
+                    "cannot_connect": "Failed to connect"
+                },
+                "abort": {
+                    "device_not_loaded": "The AirLino is not set up in Home Assistant at the moment. Try again once it is loaded."
+                }
+            }
         }
     }
 }

@@ -3,7 +3,7 @@
 from collections.abc import Generator
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from airlino_api import DEFAULT_PORT, PLAYER_STATE_PLAYING
+from airlino_api import DEFAULT_PORT, PLAYER_STATE_PLAYING, RECEIVER_STATE_OFF
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -61,6 +61,12 @@ def mock_airlino_api_class() -> Generator[MagicMock]:
             },
         }
         api.async_get_master_volume.return_value = 64
+        # Not part of a multiroom group.
+        api.async_get_sender_status.return_value = {
+            "enabled": False,
+            "uuid": "uuid-living-room",
+        }
+        api.async_get_receiver_state.return_value = {"state": RECEIVER_STATE_OFF}
         yield cls
 
 
