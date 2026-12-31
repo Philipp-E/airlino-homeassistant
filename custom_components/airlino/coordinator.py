@@ -1,5 +1,6 @@
 """DataUpdateCoordinator for AirLino."""
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, override
@@ -14,9 +15,14 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailedUnreachable,
 )
 
-from .const import DOMAIN, LOGGER, UPDATE_INTERVAL
+from .const import DATA_GROUP_LOCK, DOMAIN, LOGGER, UPDATE_INTERVAL
 
 type AirlinoConfigEntry = ConfigEntry[AirlinoDataUpdateCoordinator]
+
+
+def async_get_group_lock(hass: HomeAssistant) -> asyncio.Lock:
+    """Return the lock shared by all changes of AirLino multiroom groups."""
+    return hass.data.setdefault(DATA_GROUP_LOCK, asyncio.Lock())
 
 
 @dataclass
@@ -25,6 +31,9 @@ class AirlinoData:
 
     player: dict[str, Any]
     volume: int
+    # Multiroom (Songcast) state; None if the device has not reported it yet.
+    sender: dict[str, Any] | None = None
+    receiver: dict[str, Any] | None = None
 
 
 class AirlinoDataUpdateCoordinator(TimestampDataUpdateCoordinator[AirlinoData]):
@@ -69,7 +78,19 @@ class AirlinoDataUpdateCoordinator(TimestampDataUpdateCoordinator[AirlinoData]):
 
     @override
     async def _async_update_data(self) -> AirlinoData:
-        """Fetch the playback status and volume."""
+        """Fetch the playback status, volume and multiroom state."""
         player = await self._async_request(self.api.async_get_player_status)
         volume = await self._async_request(self.api.async_get_master_volume)
-        return AirlinoData(player=player, volume=volume)
+        sender = self.data.sender if self.data else None
+        receiver = self.data.receiver if self.data else None
+        try:
+            sender = await self.api.async_get_sender_status()
+            receiver = await self.api.async_get_receiver_state()
+        except (AirlinoApiConnectionError, AirlinoApiError) as err:
+            # The playback status was just read, so this is most likely a
+            # passing failure. Keep the last known multiroom state, so the
+            # group does not seem to fall apart until the next update.
+            LOGGER.debug("Could not read the multiroom state: %s", err)
+        return AirlinoData(
+            player=player, volume=volume, sender=sender, receiver=receiver
+        )
